@@ -1,61 +1,65 @@
 export interface TurnstileComponent {
-	reset: () => void;
+  reset: () => void;
 }
 
 export interface TurnstileValidationResult {
-	success: boolean;
-	'error-codes'?: string[];
-	challenge_ts?: string;
-	hostname?: string;
-	action?: string;
-	cdata?: string;
+  "error-codes"?: string[];
+  action?: string;
+  cdata?: string;
+  challenge_ts?: string;
+  hostname?: string;
+  success: boolean;
 }
 
 export interface TurnstileValidationOptions {
-	token: string;
-	secretKey: string;
-	remoteip?: string;
+  remoteip?: string;
+  secretKey: string;
+  token: string;
 }
 
 export interface TurnstileInstance {
-	render: (container: string | HTMLElement, options: TurnstileOptions) => string;
-	reset: (widgetId?: string) => void;
-	remove: (widgetId: string) => void;
-	getResponse: (widgetId?: string) => string | undefined;
-	isExpired: (widgetId?: string) => boolean;
+  getResponse: (widgetId?: string) => string | undefined;
+  isExpired: (widgetId?: string) => boolean;
+  remove: (widgetId: string) => void;
+  render: (
+    container: string | HTMLElement,
+    options: TurnstileOptions
+  ) => string;
+  reset: (widgetId?: string) => void;
 }
 
 export interface TurnstileOptions {
-	sitekey: string;
-	callback?: (token: string) => void;
-	'error-callback'?: (errorCode?: string) => void;
-	'expired-callback'?: () => void;
-	'timeout-callback'?: () => void;
-	theme?: 'light' | 'dark' | 'auto';
-	size?: 'normal' | 'compact';
-	tabindex?: number;
-	'response-field'?: boolean;
-	'response-field-name'?: string;
-	retry?: 'auto' | 'never';
-	'retry-interval'?: number;
-	'refresh-expired'?: 'auto' | 'manual' | 'never';
-	language?: string;
-	execution?: 'render' | 'execute';
-	appearance?: 'always' | 'execute' | 'interaction-only';
+  "error-callback"?: (errorCode?: string) => void;
+  "expired-callback"?: () => void;
+  "refresh-expired"?: "auto" | "manual" | "never";
+  "response-field-name"?: string;
+  "response-field"?: boolean;
+  "retry-interval"?: number;
+  "timeout-callback"?: () => void;
+  appearance?: "always" | "execute" | "interaction-only";
+  callback?: (token: string) => void;
+  execution?: "render" | "execute";
+  language?: string;
+  retry?: "auto" | "never";
+  sitekey: string;
+  size?: "normal" | "compact";
+  tabindex?: number;
+  theme?: "light" | "dark" | "auto";
 }
 
 export interface TurnstileProps {
-	sitekey: string;
-	onSuccess?: (token: string) => void;
-	onError?: (errorCode: string) => void;
-	onExpired?: () => void;
-	onTimeout?: () => void;
-	theme?: 'light' | 'dark' | 'auto';
-	size?: 'normal' | 'compact';
+  onError?: (errorCode: string) => void;
+  onExpired?: () => void;
+  onSuccess?: (token: string) => void;
+  onTimeout?: () => void;
+  responseFieldName?: string;
+  sitekey: string;
+  size?: "normal" | "compact";
+  theme?: "light" | "dark" | "auto";
 }
 
 declare global {
-	interface Window {
-		turnstile?: TurnstileInstance;
-	}
+  interface Window {
+    turnstile?: TurnstileInstance;
+  }
 }

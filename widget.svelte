@@ -2,6 +2,7 @@
 	import type { TurnstileProps } from './types.js';
 
 	let {
+		responseFieldName,
 		sitekey,
 		onSuccess,
 		onError,
@@ -14,21 +15,20 @@
 	let containerElement: HTMLDivElement;
 	let widgetId: string | null = null;
 
-	// Global script loading state
+	/** Shared promise for script loading to prevent duplicate requests */
 	let scriptLoadPromise: Promise<void> | null = null;
 
+	/**
+	 * Loads the Cloudflare Turnstile script if not already loaded
+	 */
 	function loadScript(): Promise<void> {
-		// Return existing promise if script is already loading
 		if (scriptLoadPromise) {
 			return scriptLoadPromise;
 		}
 
-		// If script is already loaded, return resolved promise
 		if (window.turnstile) {
 			return Promise.resolve();
 		}
-
-		// Check if script tag already exists
 		const existingScript = document.querySelector('script[src*="turnstile"]');
 		if (existingScript) {
 			scriptLoadPromise = new Promise((resolve) => {
@@ -41,8 +41,6 @@
 			});
 			return scriptLoadPromise;
 		}
-
-		// Create new script loading promise
 		scriptLoadPromise = new Promise((resolve, reject) => {
 			const script = document.createElement('script');
 			script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -70,6 +68,9 @@
 		return scriptLoadPromise;
 	}
 
+	/**
+	 * Initializes the Turnstile widget on the given element
+	 */
 	function initWidget(element: HTMLElement) {
 		loadScript()
 			.then(() => {
@@ -81,15 +82,16 @@
 
 				try {
 					widgetId = window.turnstile.render(element, {
-						sitekey,
 						callback: onSuccess,
 						'error-callback': onError
 							? (errorCode?: string) => onError(errorCode || 'challenge-failed')
 							: undefined,
 						'expired-callback': onExpired,
 						'timeout-callback': onTimeout,
+						...(responseFieldName ? { 'response-field-name': responseFieldName } : {}),
+						sitekey,
+						size,
 						theme,
-						size
 					});
 				} catch (renderError) {
 					console.error('Turnstile render failed:', renderError);
@@ -113,6 +115,9 @@
 		};
 	}
 
+	/**
+	 * Resets the current Turnstile challenge
+	 */
 	export function reset() {
 		if (typeof window === 'undefined') {
 			console.warn('Turnstile: Cannot reset in server environment');
