@@ -1,5 +1,4 @@
 declare module "*.svelte" {
-  import type { ComponentType } from "svelte";
-  const component: ComponentType;
+  const component: any;
   export default component;
 }

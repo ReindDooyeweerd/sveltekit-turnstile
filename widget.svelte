@@ -29,6 +29,8 @@
 		if (window.turnstile) {
 			return Promise.resolve();
 		}
+
+		// Check if the script is already in the document
 		const existingScript = document.querySelector('script[src*="turnstile"]');
 		if (existingScript) {
 			scriptLoadPromise = new Promise((resolve) => {
@@ -41,6 +43,8 @@
 			});
 			return scriptLoadPromise;
 		}
+
+		// Create and append the script element
 		scriptLoadPromise = new Promise((resolve, reject) => {
 			const script = document.createElement('script');
 			script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -60,8 +64,10 @@
 				}
 			};
 
+			// Handle script load errors
 			script.onerror = () => reject(new Error('Failed to load Turnstile script'));
 
+			// Append the script to the document
 			document.head.appendChild(script);
 		});
 
